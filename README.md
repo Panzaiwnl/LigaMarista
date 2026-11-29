@@ -1,36 +1,60 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Marista League 2026
 
-## Getting Started
+Site do torneio dos ex-alunos maristas. Lê a planilha oficial **ao vivo, só no servidor**, e mostra tabela, mata-mata e jogos.
 
-First, run the development server:
+## Rodar
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # http://localhost:3000
+npm test             # testes dos parsers e do domínio (CSVs fictícios)
+npm run test:live    # confere o pipeline contra a planilha real (só contagens)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Atualização forçada após uma rodada (com `REVALIDATE_TOKEN` configurado):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+curl -X POST https://<site>/api/revalidar -H "Authorization: Bearer $REVALIDATE_TOKEN"
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Vídeos e Instagram (sem chaves de API)
 
-## Learn More
+- **YouTube:** os 15 vídeos mais recentes do canal entram sozinhos (RSS público). Cada vídeo é ligado ao jogo
+  pelo título no padrão `Time x Time (dd/mm/aaaa)`.
+- **Aba opcional "Mídia"** na planilha, para o histórico e para o Instagram:
 
-To learn more about Next.js, take a look at the following resources:
+  | A: Link | B: Confronto (opcional) | C: Data do jogo (opcional) |
+  |---|---|---|
+  | https://www.instagram.com/p/XXXX/ | Brasil x México | 07/03/2026 |
+  | https://youtu.be/XXXXXXXXXXX | | |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+  - Só links de YouTube e Instagram são aceitos; o resto é ignorado.
+  - Vídeo do YouTube sem confronto: o site lê o título do vídeo (oEmbed público).
+  - Post do Instagram: preencha B e C para ele aparecer na página do jogo; sem isso, aparece só na Home.
+  - Linhas de baixo = mais recentes.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Arquitetura (SOLID)
 
-## Deploy on Vercel
+```
+src/lib/sheets/        transporte e leitura das abas
+  client.ts            interface SheetClient (DIP)
+  gviz/                cliente gviz (JSON detecta células descartadas, ex.: "2(5)")
+  privacy.ts           política: abas permitidas, colunas explícitas, sem CPF/e-mail/telefone, sem "Multa"
+  memory-client.ts     cliente em memória para testes (LSP)
+  tabs/*.ts            um SheetSource por aba: valida cabeçalho + zod (SRP, OCP)
+src/lib/domain/        regras puras: times, W.O., classificação, fases, vínculo súmula→jogo, rankings
+src/lib/league/        LeagueService (orquestra) + build-league (monta o agregado Liga)
+src/lib/view/          modelos de tela (home, chaveamento, zonas)
+src/server/            composition root + cache do Next ("use cache", 5 min, tag "planilha")
+src/app/               páginas
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Para adicionar uma feature (bolão, recordes, simulador): crie um serviço em `src/lib/domain` que recebe `Liga`,
+uma página em `src/app` e um item em `ITENS_MENU`. Nada existente precisa mudar.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Privacidade
+
+- Toda consulta passa pela `PolicyEnforcingSheetClient`; "Atletas inscritos" só lê A, B, C, G–N.
+- A resposta bruta da planilha não é cacheada (`no-store`); só o agregado normalizado.
+- Mensagens de erro nunca incluem conteúdo de células.
+# LigaMarista
