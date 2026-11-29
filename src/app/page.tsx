@@ -1,69 +1,163 @@
-import Image from "next/image";
+import Link from "next/link";
+import { Contagem } from "@/components/client/Contagem";
+import { JogoPilula } from "@/components/ui/JogoPilula";
+import { Sequencia } from "@/components/ui/Sequencia";
+import { TimeNome } from "@/components/ui/TimeNome";
+import { Titulo } from "@/components/ui/Titulo";
+import type { DiaDeJogos } from "@/lib/view/home";
+import { montarHome } from "@/lib/view/home";
+import { diaPorExtenso, inicial } from "@/lib/view/format";
+import { getLiga } from "@/server/liga";
+import { getMidia, getMidiaPorJogo } from "@/server/midia";
+import { RedesSociais } from "@/components/social/RedesSociais";
+import { SOCIAL } from "@/config/social";
+import { VideoCard } from "@/components/social/VideoCard";
+import { InstagramPost } from "@/components/client/InstagramPost";
 
-export default function Home() {
+function ListaPorDia({ dias, comVideo }: { dias: DiaDeJogos[]; comVideo: ReadonlySet<string> }) {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="space-y-5">
+      {dias.map((d) => (
+        <div key={d.dia}>
+          <h3 className="mb-2 px-2 text-sm font-bold uppercase tracking-wide text-white">
+            {diaPorExtenso(d.dia)}
+          </h3>
+          <ul className="space-y-2">
+            {d.jogos.map((j) => (
+              <JogoPilula key={j.id} jogo={j} temVideo={comVideo.has(j.id)} detalhe={j.local && d.jogos.some((o) => o.local !== j.local) ? j.local : null} />
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export default async function Home() {
+  const [liga, midia, porJogo] = await Promise.all([getLiga(), getMidia(), getMidiaPorJogo()]);
+  const videos = midia.videos;
+  const videosPorJogo = porJogo.videos;
+  const { proxima, ultimos } = montarHome(liga);
+  const comVideo = new Set(Object.keys(videosPorJogo));
+  const jogoDoVideo = new Map(Object.entries(videosPorJogo).map(([jogoId, v]) => [v.id, jogoId]));
+  const recentes = videos.slice(0, 3);
+  const top = liga.classificacao.slice(0, 4);
+
+  return (
+    <div className="space-y-10">
+      {/* Próxima rodada */}
+      <section aria-labelledby="proxima" className="overflow-hidden rounded-3xl bg-white shadow-sm">
+        <div className="chevron bg-cinza/70 px-5 py-7 sm:px-8 sm:py-10">
+          <p className="mb-3 inline-block rounded-full bg-marinho px-3 py-1 text-xs font-bold uppercase tracking-wider text-verde">
+            {proxima?.titulo ?? "Temporada 2026"}
           </p>
+          <div id="proxima">
+            <Titulo topo="Próxima" base="Rodada" as="h1" tamanho="xl" />
+          </div>
+          {proxima ? (
+            <div className="mt-6 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+              <div className="font-semibold">
+                <p className="text-lg">{inicial(proxima.dias.map((d) => diaPorExtenso(d.dia)).join(" e "))}</p>
+                {proxima.locais.length > 0 && <p className="text-marinho/70">📍 {proxima.locais.join(" · ")}</p>}
+              </div>
+              {proxima.inicio && <Contagem alvo={proxima.inicio} />}
+            </div>
+          ) : (
+            <p className="mt-6 text-lg font-semibold">Nenhum jogo marcado por enquanto. Fique de olho no Instagram!</p>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+        {proxima && (
+          <div className="degrade-neon px-3 py-5 sm:px-6">
+            <ListaPorDia dias={proxima.dias} comVideo={comVideo} />
+          </div>
+        )}
+      </section>
+
+      {/* Últimos resultados */}
+      {ultimos && (
+        <section aria-labelledby="ultimos" className="chevron chevron-escuro overflow-hidden rounded-3xl bg-marinho px-3 py-7 sm:px-6">
+          <div id="ultimos" className="mb-5 px-2">
+            <Titulo topo="Últimos" base="Resultados" claro tamanho="md" />
+            <p className="mt-2 text-sm font-semibold text-white/70">{ultimos.titulo}</p>
+          </div>
+          <ListaPorDia dias={ultimos.dias} comVideo={comVideo} />
+        </section>
+      )}
+
+      {/* Vídeos do canal */}
+      {recentes.length > 0 && (
+        <section aria-labelledby="videos" className="space-y-5">
+          <div id="videos" className="flex flex-wrap items-end justify-between gap-4">
+            <Titulo topo="Jogos" base="Completos" tamanho="md" />
+            <a href={SOCIAL.youtube.url} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full bg-marinho px-4 py-2 text-sm font-bold text-white hover:bg-roxo">
+              Ver canal →
+            </a>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-3">
+            {recentes.map((v) => (
+              <VideoCard key={v.id} video={v} jogoId={jogoDoVideo.get(v.id)} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Instagram (posts colados na aba "Mídia" da planilha) */}
+      {midia.posts.length > 0 && (
+        <section aria-labelledby="instagram" className="space-y-5">
+          <div id="instagram" className="flex flex-wrap items-end justify-between gap-4">
+            <Titulo topo="No" base="Instagram" tamanho="md" />
+            <a href={SOCIAL.instagram.url} target="_blank" rel="noopener noreferrer" className="shrink-0 rounded-full bg-marinho px-4 py-2 text-sm font-bold text-white hover:bg-roxo">
+              Seguir →
+            </a>
+          </div>
+          <div className="grid items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {midia.posts.slice(0, 3).map((p) => (
+              <InstagramPost key={p.id} url={p.url} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* Redes sociais */}
+      <section aria-label="Redes sociais">
+        <RedesSociais />
+      </section>
+
+      {/* Atalhos */}
+      <section aria-label="Atalhos" className="grid gap-4 sm:grid-cols-2">
+        <Link
+          href="/classificacao"
+          className="group rounded-3xl bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-roxo"
+        >
+          <div className="flex items-center justify-between">
+            <Titulo topo="Tabela" base="Completa" tamanho="md" as="h2" />
+            <span aria-hidden className="titulo text-4xl text-roxo transition group-hover:translate-x-1">→</span>
+          </div>
+          <ol className="mt-4 space-y-1.5">
+            {top.map((l) => (
+              <li key={l.time} className="flex items-center gap-3 text-sm font-semibold">
+                <span className="w-5 font-display font-black italic text-roxo">{l.posicao}</span>
+                <TimeNome time={l.time} className="flex-1" />
+                <Sequencia resultados={l.ultimos} />
+                <span className="w-8 text-right font-black tabular-nums">{l.pontos}</span>
+              </li>
+            ))}
+          </ol>
+        </Link>
+        <Link
+          href="/mata-mata"
+          className="group chevron chevron-suave flex flex-col justify-between overflow-hidden rounded-3xl degrade-ciano p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-2 focus-visible:outline-roxo"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="titulo text-4xl text-marinho sm:text-5xl">
+              <span className="block">Mata</span>
+              <span className="block text-roxo">Mata</span>
+            </h2>
+            <span aria-hidden className="titulo text-4xl text-marinho transition group-hover:translate-x-1">→</span>
+          </div>
+          <p className="mt-6 font-semibold text-marinho">Chaveamento das Copas Ouro e Prata, com placares e pênaltis.</p>
+        </Link>
+      </section>
     </div>
   );
 }

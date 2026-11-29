@@ -1,26 +1,91 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Paleta amostrada das artes do @maristaleagueoficial. */
+@theme {
+  --color-roxo: #5419e7;
+  --color-magenta: #c80fb2;
+  --color-violeta: #8944ff;
+  --color-ciano: #09f8fd;
+  --color-ceu: #1fd0fa;
+  --color-verde: #00fc83;
+  --color-lima: #41ff6b;
+  --color-marinho: #24174c;
+  --color-cinza: #e7e7e7;
+  /* Resultado na sequência: verde/cinza/vermelho com contraste sobre branco */
+  --color-vitoria: #00b35c;
+  --color-empate: #9a97a8;
+  --color-derrota: #e5254b;
+
+  --font-display: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: light;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cinza);
+  color: var(--color-marinho);
+  font-family: var(--font-sans);
+}
+
+/* Títulos das artes: enormes, itálicos e bem pesados. */
+.titulo {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+}
+
+/* Fundo em zigue-zague (chevron) sobreposto a uma cor/degradê. */
+.chevron {
+  --chevron-cor: rgb(255 255 255 / 0.55);
+  position: relative;
+  isolation: isolate;
+}
+
+.chevron::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(135deg, var(--chevron-cor) 25%, transparent 25%),
+    linear-gradient(225deg, var(--chevron-cor) 25%, transparent 25%),
+    linear-gradient(315deg, var(--chevron-cor) 25%, transparent 25%),
+    linear-gradient(45deg, var(--chevron-cor) 25%, transparent 25%);
+  background-position:
+    -28px 0,
+    -28px 0,
+    0 0,
+    0 0;
+  background-size: 56px 56px;
+}
+
+.chevron-escuro {
+  --chevron-cor: rgb(255 255 255 / 0.06);
+}
+
+/* Sobre degradês: padrão discreto para não competir com o texto. */
+.chevron-suave {
+  --chevron-cor: rgb(255 255 255 / 0.12);
+}
+
+.degrade-neon {
+  background-image: linear-gradient(120deg, var(--color-roxo), var(--color-violeta) 45%, var(--color-magenta));
+}
+
+.degrade-ciano {
+  background-image: linear-gradient(120deg, var(--color-ceu), var(--color-ciano) 50%, var(--color-verde));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
