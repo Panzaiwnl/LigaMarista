@@ -4,6 +4,7 @@ import {
   BarraResultado, BarrasReais, CartaoMetrica, PlacaresProvaveis, QuemPodeMarcar,
 } from "@/components/jogo/Probabilidades";
 import { Titulo } from "@/components/ui/Titulo";
+import { Bandeira } from "@/components/ui/Bandeira";
 import { vencedor } from "@/lib/domain/results";
 import { getTime } from "@/lib/domain/teams";
 import type { TimeId } from "@/lib/domain/types";
@@ -33,7 +34,7 @@ function Escudo({ time, venceu, perdeu }: { time: TimeId; venceu: boolean; perde
   const t = getTime(time);
   return (
     <div className={`flex flex-col items-center gap-1 text-center ${perdeu ? "opacity-60" : ""}`}>
-      <span aria-hidden className="text-5xl sm:text-6xl">{t.bandeira}</span>
+      <Bandeira time={time} className="text-5xl sm:text-6xl" />
       <span className={`text-sm font-bold sm:text-lg ${venceu ? "text-verde" : "text-white"}`}>{t.nome}</span>
     </div>
   );

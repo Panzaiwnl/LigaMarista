@@ -1,6 +1,7 @@
 import { getTime } from "@/lib/domain/teams";
 import type { CandidatoGol, MetricaEstatistica, PrevisaoMetrica, PrevisaoResultado } from "@/lib/domain/prediction";
 import type { EstatisticaLado, TimeId } from "@/lib/domain/types";
+import { Bandeira } from "../ui/Bandeira";
 
 export const NOME_METRICA: Record<MetricaEstatistica, string> = {
   chutesAoGol: "Chutes ao gol",
@@ -71,7 +72,7 @@ export function CartaoMetrica({ m, mandante, visitante }: { m: PrevisaoMetrica; 
         {lados.map((l) => (
           <div key={l.time}>
             <p className="text-xs font-bold uppercase text-marinho/60">
-              {getTime(l.time).bandeira} {getTime(l.time).id} · esperado
+              <Bandeira time={l.time} /> {getTime(l.time).id} · esperado
             </p>
             <p className={`font-display text-3xl font-black italic tabular-nums ${l.cor}`}>{um(l.d.esperado)}</p>
             <ul className="mt-1 space-y-0.5 text-sm">
@@ -98,7 +99,7 @@ export function QuemPodeMarcar({ time, candidatos }: { time: TimeId; candidatos:
   return (
     <div className="rounded-3xl bg-white p-4 shadow-sm">
       <h4 className="mb-3 font-bold">
-        {t.bandeira} {t.nome}
+        <Bandeira time={time} /> {t.nome}
       </h4>
       {candidatos.length === 0 ? (
         <p className="text-sm text-marinho/60">Sem gols registrados nas súmulas anteriores.</p>

@@ -14,6 +14,9 @@ export interface Time {
   id: TimeId;
   nome: string;
   slug: string;
+  /** Código ISO do país (arquivo da bandeira). */
+  iso: string;
+  /** Emoji — só para texto puro (metadados); na tela use o componente <Bandeira>. */
   bandeira: string;
 }
 

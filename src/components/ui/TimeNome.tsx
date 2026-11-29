@@ -1,5 +1,6 @@
 import { getTime } from "@/lib/domain/teams";
 import type { TimeId } from "@/lib/domain/types";
+import { Bandeira } from "./Bandeira";
 
 interface Props {
   time: TimeId | null;
@@ -11,7 +12,7 @@ interface Props {
   className?: string;
 }
 
-/** Bandeira (emoji) + nome do time. `null` = confronto ainda a definir. */
+/** Bandeira + nome do time. `null` = confronto ainda a definir. */
 export function TimeNome({ time, compacto = false, sigla = false, inverter = false, className = "" }: Props) {
   if (!time) {
     return <span className={`text-marinho/50 italic ${className}`}>A definir</span>;
@@ -19,9 +20,7 @@ export function TimeNome({ time, compacto = false, sigla = false, inverter = fal
   const t = getTime(time);
   return (
     <span className={`inline-flex items-center gap-2 ${inverter ? "flex-row-reverse" : ""} ${className}`}>
-      <span aria-hidden className="text-xl leading-none">
-        {t.bandeira}
-      </span>
+      <Bandeira time={time} className="text-xl" />
       {sigla ? (
         <abbr title={t.nome} className="no-underline">
           {t.id}

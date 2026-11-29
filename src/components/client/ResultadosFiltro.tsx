@@ -6,6 +6,7 @@ import type { TimeId } from "@/lib/domain/types";
 import { diaCurto } from "@/lib/view/format";
 import type { FiltroFase, GrupoResultados } from "@/lib/view/resultados";
 import { JogoPilula } from "../ui/JogoPilula";
+import { Bandeira } from "../ui/Bandeira";
 
 const FASES: { id: FiltroFase | "todas"; rotulo: string }[] = [
   { id: "todas", rotulo: "Todos" },
@@ -66,7 +67,7 @@ export function ResultadosFiltro({ grupos, comVideo }: { grupos: GrupoResultados
               onClick={() => setTime(time === t.id ? null : t.id)}
               className={`${chip(time === t.id)} px-3`}
             >
-              <span aria-hidden className="text-lg leading-none">{t.bandeira}</span>
+              <Bandeira time={t.id} className="text-lg" />
               <span className="ml-1.5">{t.id}</span>
             </button>
           ))}

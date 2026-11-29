@@ -5,6 +5,7 @@ import { getTime } from "@/lib/domain/teams";
 import { normalizeKey } from "@/lib/domain/text";
 import type { AbaRanking } from "@/lib/view/rankings";
 import { TimeNome } from "../ui/TimeNome";
+import { Bandeira } from "../ui/Bandeira";
 
 /** Rankings em abas, com busca por atleta ou time. */
 export function RankingAbas({ abas }: { abas: AbaRanking[] }) {
@@ -78,7 +79,7 @@ export function RankingAbas({ abas }: { abas: AbaRanking[] }) {
                   <th scope="row" className="px-2 text-left font-semibold">
                     <span className="flex items-center gap-2">
                       {/* No celular, a bandeira do time fica junto do nome */}
-                      <span className="sm:hidden" aria-hidden>{l.time ? getTime(l.time).bandeira : ""}</span>
+                      {l.time && <Bandeira time={l.time} className="sm:hidden" />}
                       <span className="line-clamp-2">{l.nome}</span>
                     </span>
                   </th>

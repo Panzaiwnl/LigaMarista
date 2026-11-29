@@ -3,6 +3,8 @@ import type { Time, TimeId } from "./types";
 
 interface DefinicaoTime {
   id: TimeId;
+  /** Código ISO 3166-1 alfa-2, usado no arquivo da bandeira em /public/bandeiras. */
+  iso: string;
   nome: string;
   bandeira: string;
   /** Grafias e códigos alternativos encontrados na planilha. */
@@ -10,25 +12,26 @@ interface DefinicaoTime {
 }
 
 const DEFINICOES: DefinicaoTime[] = [
-  { id: "ALG", nome: "Argélia", bandeira: "🇩🇿", aliases: [] },
-  { id: "ARG", nome: "Argentina", bandeira: "🇦🇷", aliases: [] },
-  { id: "BRA", nome: "Brasil", bandeira: "🇧🇷", aliases: [] },
-  { id: "CAT", nome: "Catar", bandeira: "🇶🇦", aliases: ["CAR", "QATAR"] },
-  { id: "EUA", nome: "EUA", bandeira: "🇺🇸", aliases: ["ESTADOS UNIDOS", "USA"] },
-  { id: "FRA", nome: "França", bandeira: "🇫🇷", aliases: [] },
-  { id: "GAN", nome: "Gana", bandeira: "🇬🇭", aliases: [] },
-  { id: "HOL", nome: "Holanda", bandeira: "🇳🇱", aliases: ["PAISES BAIXOS"] },
-  { id: "JAP", nome: "Japão", bandeira: "🇯🇵", aliases: ["JPN"] },
+  { id: "ALG", iso: "dz", nome: "Argélia", bandeira: "🇩🇿", aliases: [] },
+  { id: "ARG", iso: "ar", nome: "Argentina", bandeira: "🇦🇷", aliases: [] },
+  { id: "BRA", iso: "br", nome: "Brasil", bandeira: "🇧🇷", aliases: [] },
+  { id: "CAT", iso: "qa", nome: "Catar", bandeira: "🇶🇦", aliases: ["CAR", "QATAR"] },
+  { id: "EUA", iso: "us", nome: "EUA", bandeira: "🇺🇸", aliases: ["ESTADOS UNIDOS", "USA"] },
+  { id: "FRA", iso: "fr", nome: "França", bandeira: "🇫🇷", aliases: [] },
+  { id: "GAN", iso: "gh", nome: "Gana", bandeira: "🇬🇭", aliases: [] },
+  { id: "HOL", iso: "nl", nome: "Holanda", bandeira: "🇳🇱", aliases: ["PAISES BAIXOS"] },
+  { id: "JAP", iso: "jp", nome: "Japão", bandeira: "🇯🇵", aliases: ["JPN"] },
   // No turno 1 o time aparece como "Inglaterra"/ING nas súmulas e nos cartões.
-  { id: "KOR", nome: "Coreia do Sul", bandeira: "🇰🇷", aliases: ["COR", "ING", "INGLATERRA", "COREIA"] },
-  { id: "MEX", nome: "México", bandeira: "🇲🇽", aliases: [] },
-  { id: "POR", nome: "Portugal", bandeira: "🇵🇹", aliases: [] },
-  { id: "URU", nome: "Uruguai", bandeira: "🇺🇾", aliases: [] },
-  { id: "UZB", nome: "Uzbequistão", bandeira: "🇺🇿", aliases: [] },
+  { id: "KOR", iso: "kr", nome: "Coreia do Sul", bandeira: "🇰🇷", aliases: ["COR", "ING", "INGLATERRA", "COREIA"] },
+  { id: "MEX", iso: "mx", nome: "México", bandeira: "🇲🇽", aliases: [] },
+  { id: "POR", iso: "pt", nome: "Portugal", bandeira: "🇵🇹", aliases: [] },
+  { id: "URU", iso: "uy", nome: "Uruguai", bandeira: "🇺🇾", aliases: [] },
+  { id: "UZB", iso: "uz", nome: "Uzbequistão", bandeira: "🇺🇿", aliases: [] },
 ];
 
-export const TIMES: Time[] = DEFINICOES.map(({ id, nome, bandeira }) => ({
+export const TIMES: Time[] = DEFINICOES.map(({ id, iso, nome, bandeira }) => ({
   id,
+  iso,
   nome,
   bandeira,
   slug: slugify(nome),
